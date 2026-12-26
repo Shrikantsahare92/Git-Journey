@@ -1,167 +1,620 @@
-Git Basics – Installation, Configuration and Essential Commands
+# Git Basics
 
-1. What is Git?
+## 1. Introduction to Git Basics
 
-Git is a Distributed Version Control System used to track changes in files and manage software development projects.
+Git is a distributed version control system used to track changes in files and manage source code.
 
-2. Installing Git
+It helps developers maintain project history, work on different versions, and collaborate with other developers.
 
-Git can be installed on Windows, macOS and Linux.
+## 2. Installing Git
 
-Official website: https://git-scm.com/
+Git can be installed on Windows, macOS, and Linux.
 
-After installation, verify Git using:
+### Windows
 
+1. Visit https://git-scm.com/
+2. Download Git for Windows.
+3. Run the installer.
+4. Follow the installation instructions.
+5. Open PowerShell or Git Bash.
+6. Verify the installation.
+
+```bash
 git --version
+```
 
-This command displays the installed Git version.
+### macOS
 
-3. Initial Git Configuration
+Git can be installed using the available package manager or Apple's developer tools.
 
-Set Username
+```bash
+git --version
+```
 
+### Linux
+
+On Debian or Ubuntu-based systems:
+
+```bash
+sudo apt update
+sudo apt install git
+```
+
+Verify the installation:
+
+```bash
+git --version
+```
+
+## 3. Git Configuration
+
+Before creating commits, configure your name and email address.
+
+```bash
 git config --global user.name "Your Name"
-
-Set Email
-
 git config --global user.email "your-email@example.com"
+```
 
-Check Username
+View the configuration:
 
-git config user.name
+```bash
+git config --global --list
+```
 
-Check Email
+### Configuration Levels
 
-git config user.email
+| Level | Description |
+|---|---|
+| System | Applies to all users on the computer |
+| Global | Applies to the current user |
+| Local | Applies only to the current repository |
 
-Display All Configuration
+Example of local configuration:
 
-git config --list
+```bash
+git config --local user.name "Project Name"
+```
 
-The "--global" option applies settings to all repositories for the current user.
+## 4. Creating a Git Repository
 
-4. Creating a Git Repository
+A Git repository stores project files and their version history.
 
-Initialize Git
+Create a project folder and move into it:
 
+```bash
+mkdir my-project
+cd my-project
+```
+
+Initialize Git:
+
+```bash
 git init
+```
 
-Initializes a new Git repository in the current directory.
+Git creates a hidden `.git` directory that stores repository information.
 
-Check Repository Status
+## 5. Checking Repository Status
 
+The `git status` command displays the current state of the working directory and staging area.
+
+```bash
 git status
+```
 
-Shows modified, untracked and staged files.
+It helps identify:
 
-5. Adding Files to Staging
+- Modified files
+- Untracked files
+- Staged changes
+- Branch information
+- Files ready to commit
 
-Add One File
+## 6. Understanding the Three Main Areas
 
-git add filename
+Git uses three important areas:
 
-Add Multiple Files
+### Working Directory
 
-git add file1 file2
+The working directory contains the project files where changes are made.
 
-Add All Changes
+### Staging Area
 
+The staging area contains changes selected for the next commit.
+
+### Local Repository
+
+The local repository stores committed project history.
+
+### Basic Workflow
+
+```text
+Working Directory
+        |
+        | git add
+        v
+Staging Area
+        |
+        | git commit
+        v
+Local Repository
+```
+
+## 7. Adding Files to the Staging Area
+
+The `git add` command stages changes.
+
+Add one file:
+
+```bash
+git add index.html
+```
+
+Add multiple files:
+
+```bash
+git add index.html style.css
+```
+
+Add all changes in the current directory:
+
+```bash
 git add .
+```
 
-Adds new and modified files from the current directory and its subdirectories.
+Check the staging status:
 
-6. Creating Commits
+```bash
+git status
+```
 
-Create a Commit
+## 8. Creating Commits
 
-git commit -m "Your commit message"
+A commit saves staged changes in the local repository.
 
-A commit saves the staged changes in the local repository history.
+```bash
+git commit -m "Add initial project files"
+```
 
-View Commit History
+### Good Commit Message Practices
 
+- Keep messages short and meaningful.
+- Describe the changes clearly.
+- Use action-oriented words.
+- Avoid unclear messages such as `update` or `changes`.
+
+Examples:
+
+```bash
+git commit -m "Add login page"
+git commit -m "Fix navigation menu"
+git commit -m "Update project documentation"
+```
+
+## 9. Viewing Commit History
+
+Use `git log` to view commit history.
+
+```bash
 git log
+```
 
-Compact Commit History
+Compact commit history:
 
+```bash
 git log --oneline
+```
 
-View Recent Commits
+Show the latest three commits:
 
-git log -5 --oneline
+```bash
+git log -3 --oneline
+```
 
-7. Checking Changes
+Show commits with a graphical branch representation:
 
-Show Unstaged Changes
+```bash
+git log --oneline --graph --all
+```
 
+## 10. Viewing Changes with Git Diff
+
+The `git diff` command displays differences between file versions.
+
+Show unstaged changes:
+
+```bash
 git diff
+```
 
-Show Staged Changes
+Show staged changes:
 
+```bash
 git diff --staged
+```
 
-Show a Specific Commit
+Compare two commits:
 
-git show commit-id
+```bash
+git diff commit1 commit2
+```
 
-8. Working with Files
+## 11. Viewing a Commit
 
-Check Files
+The `git show` command displays information about a particular commit.
 
-git status
+```bash
+git show
+```
 
-Remove a Tracked File
+View a specific commit:
 
-git rm filename
+```bash
+git show <commit-hash>
+```
 
-Rename a Tracked File
+## 12. Removing Files
 
-git mv old-name new-name
+The `git rm` command removes a tracked file from the working directory and stages its deletion.
 
-9. Understanding the Three Main Areas
+```bash
+git rm filename.txt
+```
 
-1. Working Directory – Where files are created and modified.
-2. Staging Area – Where selected changes are prepared for a commit.
-3. Repository – Where commits and project history are stored.
+To stop tracking a file but keep it locally:
 
-10. Basic Git Workflow
+```bash
+git rm --cached filename.txt
+```
 
+## 13. Renaming and Moving Files
+
+The `git mv` command renames or moves a tracked file.
+
+Rename a file:
+
+```bash
+git mv old-name.txt new-name.txt
+```
+
+Move a file:
+
+```bash
+git mv file.txt documents/file.txt
+```
+
+## 14. Ignoring Files
+
+A `.gitignore` file specifies untracked files and directories that Git should ignore.
+
+Example:
+
+```gitignore
+node_modules/
+.env
+*.log
+__pycache__/
+*.pyc
+```
+
+Important: `.gitignore` does not automatically stop tracking files that are already tracked by Git.
+
+## 15. Cloning a Repository
+
+The `git clone` command creates a local copy of an existing repository.
+
+```bash
+git clone <repository-url>
+```
+
+Example:
+
+```bash
+git clone https://github.com/user/project.git
+```
+
+Move into the cloned directory:
+
+```bash
+cd project
+```
+
+## 16. Connecting a Remote Repository
+
+A remote is a reference to another repository, commonly hosted on GitHub.
+
+Add a remote:
+
+```bash
+git remote add origin <repository-url>
+```
+
+View configured remotes:
+
+```bash
+git remote -v
+```
+
+Change a remote URL:
+
+```bash
+git remote set-url origin <new-url>
+```
+
+## 17. Pushing Changes
+
+The `git push` command uploads local commits to a remote repository.
+
+```bash
+git push origin main
+```
+
+For the first push of a new branch:
+
+```bash
+git push -u origin main
+```
+
+The `-u` option sets the upstream tracking relationship.
+
+## 18. Pulling Changes
+
+The `git pull` command fetches remote changes and integrates them into the current branch.
+
+```bash
+git pull origin main
+```
+
+Use pull when you need to update your local branch with remote changes.
+
+## 19. Fetching Changes
+
+The `git fetch` command downloads updates from a remote repository without automatically merging them into the current branch.
+
+```bash
+git fetch origin
+```
+
+Difference between fetch and pull:
+
+| Git Fetch | Git Pull |
+|---|---|
+| Downloads remote updates | Downloads and integrates remote updates |
+| Does not automatically merge | Integrates changes using merge or configured strategy |
+| Useful for reviewing updates | Useful for updating the current branch |
+
+## 20. Branch Basics
+
+A branch is an independent line of development.
+
+Create a branch:
+
+```bash
+git branch feature-login
+```
+
+List branches:
+
+```bash
+git branch
+```
+
+Switch branches:
+
+```bash
+git switch feature-login
+```
+
+Create and switch to a new branch:
+
+```bash
+git switch -c feature-login
+```
+
+## 21. Common Git Commands Reference
+
+| Command | Purpose |
+|---|---|
+| `git --version` | Check Git version |
+| `git init` | Initialize repository |
+| `git status` | Check repository status |
+| `git add` | Stage changes |
+| `git commit` | Save staged changes |
+| `git log` | View commit history |
+| `git diff` | View changes |
+| `git show` | Display commit details |
+| `git rm` | Remove tracked files |
+| `git mv` | Rename or move files |
+| `git clone` | Clone repository |
+| `git remote -v` | View remote URLs |
+| `git fetch` | Download remote updates |
+| `git pull` | Fetch and integrate updates |
+| `git push` | Upload commits |
+| `git branch` | Manage branches |
+| `git switch` | Switch branches |
+
+## 22. Complete Basic Git Workflow
+
+Follow this workflow when working on a project:
+
+### Step 1: Create or open a project
+
+```bash
+mkdir git-practice
+cd git-practice
+```
+
+### Step 2: Initialize Git
+
+```bash
 git init
+```
+
+### Step 3: Create a file
+
+```bash
+echo "Learning Git Basics" > README.md
+```
+
+### Step 4: Check status
+
+```bash
 git status
-git add .
-git commit -m "Initial commit"
+```
+
+### Step 5: Stage the file
+
+```bash
+git add README.md
+```
+
+### Step 6: Commit the file
+
+```bash
+git commit -m "Add initial README"
+```
+
+### Step 7: Review commit history
+
+```bash
 git log --oneline
+```
 
-11. Useful Git Commands Reference
+## 23. Common Git Mistakes
 
-Command| Purpose
-git --version| Check Git version
-git init| Initialize repository
-git status| Check status
-git add| Stage changes
-git commit| Save changes
-git log| View history
-git diff| Compare changes
-git show| View commit details
-git config| Manage configuration
-git rm| Remove tracked file
-git mv| Rename or move tracked file
+| Mistake | Solution |
+|---|---|
+| Forgetting to stage files | Run `git add` |
+| Empty commit message | Provide a meaningful message |
+| Wrong branch | Check using `git branch` |
+| Uncommitted changes | Check using `git status` |
+| Incorrect remote URL | Check using `git remote -v` |
+| Committing unnecessary files | Configure `.gitignore` |
+| Confusing fetch and pull | Understand their different purposes |
 
-12. Important Notes
+## 24. Git Best Practices
 
-- Always check "git status" before committing.
-- Write meaningful commit messages.
-- Review changes before staging them.
-- Do not commit passwords or secret keys.
-- Use ".gitignore" to exclude unnecessary files.
-- Remember that a commit is initially stored locally, not automatically uploaded to GitHub.
+1. Check repository status regularly.
+2. Write meaningful commit messages.
+3. Commit related changes together.
+4. Use branches for separate features.
+5. Keep commits focused.
+6. Avoid committing passwords and API keys.
+7. Use `.gitignore` appropriately.
+8. Pull remote changes when necessary.
+9. Review changes before committing.
+10. Maintain clear project documentation.
 
-13. Summary
+## 25. Practice Exercises
 
-Git Basics introduces the essential commands required to create repositories, configure Git, track changes, stage files and save commits.
+Complete these exercises to improve your Git skills.
 
-These commands form the foundation of everyday Git usage.
+1. Install Git on your computer.
+2. Configure your Git username and email.
+3. Create a new project folder.
+4. Initialize a Git repository.
+5. Create three sample files.
+6. Stage one file using `git add`.
+7. Stage all files using `git add .`.
+8. Create your first commit.
+9. View commit history.
+10. Modify a file and inspect changes using `git diff`.
+11. Rename a file using `git mv`.
+12. Remove a tracked file using `git rm`.
+13. Create a `.gitignore` file.
+14. Create a new branch.
+15. Clone an existing repository.
+
+## 26. Git Interview Questions
+
+### Q1. What is Git?
+
+Git is a distributed version control system used to track changes in files.
+
+### Q2. What is a repository?
+
+A repository stores project files and their version history.
+
+### Q3. What is `git init`?
+
+It initializes a new Git repository.
+
+### Q4. What is `git add`?
+
+It stages changes for the next commit.
+
+### Q5. What is a commit?
+
+A commit is a saved snapshot of staged changes.
+
+### Q6. What is `git status`?
+
+It displays the current state of the working directory and staging area.
+
+### Q7. What is `git log`?
+
+It displays the commit history.
+
+### Q8. What is `git diff`?
+
+It shows differences between versions of files.
+
+### Q9. What is the staging area?
+
+It is the area where selected changes are prepared before committing.
+
+### Q10. What is a branch?
+
+A branch is an independent line of development.
+
+### Q11. What is the difference between Git and GitHub?
+
+Git is a version control system, while GitHub is an online platform for hosting Git repositories and collaboration.
+
+### Q12. What is `git clone`?
+
+It creates a local copy of an existing repository.
+
+### Q13. What is `git push`?
+
+It uploads local commits to a remote repository.
+
+### Q14. What is `git pull`?
+
+It fetches remote changes and integrates them into the current branch.
+
+### Q15. What is `.gitignore`?
+
+It specifies untracked files and directories that Git should ignore.
+
+### Q16. What is the difference between `git fetch` and `git pull`?
+
+Fetch downloads remote updates without integrating them. Pull downloads and integrates remote changes.
+
+### Q17. What is `git remote`?
+
+It manages references to remote repositories.
+
+### Q18. What is HEAD in Git?
+
+HEAD is a reference that identifies the currently checked-out commit, normally through the current branch.
+
+### Q19. What is the `.git` directory?
+
+It stores repository metadata, configuration, and version history.
+
+### Q20. Why are meaningful commit messages important?
+
+They make project history easier to understand and review.
+
+## Conclusion
+
+Git is an essential tool for modern software development.
+
+Understanding Git basics helps developers track changes, manage project versions, collaborate effectively, and maintain organized code.
+
+Practice these commands regularly to build confidence with Git and prepare for advanced Git and GitHub concepts.
 
 ---
 
-Next Topic: Git Workflow and Git Architecture.
+**Keep Learning. Keep Building. Keep Improving!**
