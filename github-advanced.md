@@ -1,611 +1,567 @@
-Module 10: Advanced GitHub
+# GitHub Advanced
 
-1. Introduction
+## 1. Introduction
 
-GitHub provides advanced tools that help developers automate tasks, manage projects, secure repositories, and collaborate efficiently.
+GitHub Advanced covers powerful GitHub features used for project management, automation, security, collaboration, and software development.
 
-In this module, we will learn:
+These features help developers manage professional projects efficiently.
 
-- GitHub Actions and CI/CD
-- Workflows and YAML
-- GitHub Projects
-- GitHub Packages
-- GitHub Security
-- Dependabot
-- Branch Protection Rules
-- GitHub Environments
-- GitHub Codespaces
-- GitHub API
-- GitHub Webhooks
-- Automation and Deployment
+## 2. GitHub Actions
 
----
+GitHub Actions is a CI/CD and automation platform that allows developers to automate software development workflows.
 
-2. GitHub Actions
+### Features
 
-GitHub Actions is an automation platform that allows developers to automate software development workflows.
-
-Uses
-
-- Automatically test code.
+- Automate testing.
 - Build applications.
 - Deploy websites.
-- Run scripts.
-- Automate repetitive tasks.
+- Run scheduled tasks.
+- Automate repository activities.
 
-Important Terms
+### Important Terms
 
-Term| Meaning
-Workflow| Automated process
-Event| Activity that starts a workflow
-Job| Group of steps
-Step| Individual task
-Runner| Machine that runs a job
-Action| Reusable automation component
+| Term | Meaning |
+|---|---|
+| Workflow | Automated process |
+| Event | Activity that triggers a workflow |
+| Job | Group of steps |
+| Step | Individual task |
+| Runner | Machine that executes jobs |
+| Action | Reusable unit of automation |
 
-Workflow Location
+### Workflow Location
 
 GitHub Actions workflow files are stored inside:
 
+```text
 .github/workflows/
+```
 
-Example:
+Example workflow:
 
-.github/
-└── workflows/
-    └── main.yml
-
----
-
-3. Understanding YAML
-
-YAML is a human-readable format used to configure GitHub Actions workflows.
-
-Example:
-
-name: My First Workflow
-
-on:
-  push:
-    branches:
-      - main
-
-jobs:
-  first-job:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Print message
-        run: echo "Hello GitHub Actions!"
-
-Explanation
-
-- "name": Workflow name.
-- "on": Event that triggers the workflow.
-- "push": Runs when code is pushed.
-- "branches": Specifies the branch.
-- "jobs": Defines workflow jobs.
-- "runs-on": Specifies the runner.
-- "steps": Contains individual tasks.
-- "run": Executes a command.
-
----
-
-4. CI/CD
-
-CI/CD stands for Continuous Integration and Continuous Delivery or Deployment.
-
-Continuous Integration (CI)
-
-CI automatically checks code changes by running builds and tests.
-
-Benefits:
-
-- Finds errors early.
-- Improves code quality.
-- Reduces manual testing.
-- Helps developers work together.
-
-Continuous Delivery
-
-Code is automatically prepared for release, but deployment may require approval.
-
-Continuous Deployment
-
-Successfully tested changes are automatically deployed to production.
-
-Basic CI/CD Process
-
-Developer writes code
-        |
-        v
-Push code to GitHub
-        |
-        v
-GitHub Actions starts
-        |
-        v
-Build and test
-        |
-        v
-Check results
-        |
-        v
-Deploy application
-
----
-
-5. Example: Node.js GitHub Actions Workflow
-
-For a Node.js project containing a "package.json" file, create:
-
-".github/workflows/node-ci.yml"
-
-name: Node.js CI
+```yaml
+name: Basic Workflow
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Display message
+        run: echo "GitHub Actions is working!"
+```
 
-      - name: Install dependencies
-        run: npm ci
+## 3. GitHub Pages
 
-      - name: Run tests
-        run: npm test
+GitHub Pages is a hosting service that publishes websites directly from a GitHub repository.
 
-Important: This example assumes that the project has a valid "package.json", lock file, and test script. It will not work unchanged for every project.
+### Features
 
----
+- Free static website hosting.
+- Supports HTML, CSS, and JavaScript.
+- Supports custom domains.
+- Integrates with GitHub repositories.
 
-6. GitHub Actions Security
+### Steps to Publish a Website
 
-Follow these practices:
+1. Create a GitHub repository.
+2. Upload website files.
+3. Open repository Settings.
+4. Select Pages.
+5. Choose a deployment source.
+6. Select the branch and folder.
+7. Save the settings.
+8. Open the published website URL.
 
-1. Never write passwords or API tokens directly in workflow files.
-2. Store sensitive values in GitHub Secrets.
-3. Give workflows only the permissions they need.
-4. Review third-party actions before using them.
-5. Prefer pinning important third-party actions to verified full commit SHAs.
-6. Be careful when running workflows for pull requests from outside contributors.
-
-GitHub Secrets
-
-Secrets are used to store sensitive information securely.
-
-Example:
-
-env:
-  API_KEY: ${{ secrets.API_KEY }}
-
-Create repository secrets from:
-
-Repository → Settings → Secrets and variables → Actions
-
-Never share your secret values publicly.
-
----
-
-7. GitHub Projects
-
-GitHub Projects helps developers organize and track work.
-
-Features
-
-- Project boards
-- Table views
-- Roadmaps
-- Custom fields
-- Task tracking
-- Automation
-- Issue and pull request integration
-
-Example Project Board
-
-Todo| In Progress| Done
-Create README| Build website| Create repository
-Add documentation| Write tests| Configure Git
-
-Uses
-
-- Manage development tasks.
-- Track project progress.
-- Organize team activities.
-- Plan releases.
-
----
-
-8. GitHub Packages
-
-GitHub Packages is a package hosting service integrated with GitHub.
-
-It allows developers to publish and manage software packages.
-
-Supported Registries
-
-- npm
-- Docker / Container Registry
-- Maven
-- NuGet
-- RubyGems
-
-Benefits
-
-- Centralized package management.
-- Integration with GitHub Actions.
-- Version management.
-- Access control.
-
----
-
-9. GitHub Security
-
-GitHub provides tools to identify and manage security risks.
-
-Important Security Features
-
-1. Dependabot Alerts
-
-Identifies dependencies with known security vulnerabilities.
-
-2. Secret Scanning
-
-Helps identify exposed credentials and secrets in repositories.
-
-3. Code Scanning
-
-Finds potential security problems in source code.
-
-4. Dependency Graph
-
-Shows the dependencies used by a project.
-
-5. Security Policy
-
-A "SECURITY.md" file explains how users can report security vulnerabilities.
-
-Security Best Practices
-
-- Use strong, unique passwords.
-- Enable two-factor authentication.
-- Never commit API keys or passwords.
-- Keep dependencies updated.
-- Review repository permissions.
-- Use ".gitignore" for files that should not be committed.
-
----
-
-10. Dependabot
-
-Dependabot helps keep project dependencies updated and secure.
-
-Main Features
-
-- Dependency alerts
-- Security updates
-- Version updates
-- Pull requests for dependency updates
-
-Configuration File
-
-Create:
-
-".github/dependabot.yml"
-
-Example:
-
-version: 2
-
-updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-
-This example checks npm dependencies weekly.
-
----
-
-11. Branch Protection Rules
-
-Branch protection rules help protect important branches such as "main".
-
-Common Rules
-
-- Require pull requests before merging.
-- Require approvals.
-- Require status checks to pass.
-- Restrict force pushes.
-- Prevent branch deletion.
-
-Benefits
-
-- Protects important code.
-- Reduces accidental changes.
-- Improves code review.
-- Maintains code quality.
-
-GitHub also provides repository rulesets for managing rules across branches and tags.
-
----
-
-12. GitHub Environments
-
-GitHub Environments help manage deployment targets.
-
-Examples:
-
-- Development
-- Testing
-- Staging
-- Production
-
-Features
-
-- Environment-specific secrets.
-- Deployment protection rules.
-- Required reviewers where supported.
-- Deployment history.
-
-Example:
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment: production
-
-    steps:
-      - name: Deploy application
-        run: echo "Deployment step goes here"
-
-This is only a placeholder deployment step. A real deployment requires a suitable deployment command or action.
-
----
-
-13. GitHub Codespaces
+## 4. GitHub Codespaces
 
 GitHub Codespaces provides a cloud-based development environment.
 
-Features
+### Features
 
 - Browser-based coding.
-- VS Code integration.
+- VS Code-based editor.
 - Preconfigured development environments.
-- Cloud development.
-- Team collaboration.
+- Access from different devices.
+- Integration with GitHub repositories.
 
-Benefits
+### Benefits
 
-- No need to configure every computer manually.
-- Consistent development environment.
-- Useful for remote development.
+Developers can work on projects without configuring the complete development environment locally.
 
----
+## 5. GitHub Copilot
 
-14. GitHub API Basics
+GitHub Copilot is an AI-powered coding assistant.
 
-GitHub provides APIs that allow developers to interact with GitHub programmatically.
+### Features
 
-Uses
+- Code suggestions.
+- Code completion.
+- Code explanations.
+- Assistance with debugging.
+- Help with writing tests.
 
-- Get repository information.
-- Access issue information.
-- Manage pull requests.
-- Automate repository operations.
-- Build applications using GitHub data.
+It helps developers write and understand code more efficiently. Availability and features depend on the selected plan.
 
-Example: Get Repository Information
+## 6. GitHub Security
 
-curl https://api.github.com/repos/Shrikantsahare92/Git-Journey
+GitHub provides security features to help protect repositories and applications.
 
-This request retrieves public information about the repository.
+### Important Security Features
 
-Important Terms
+- Dependabot alerts.
+- Secret scanning.
+- Code scanning.
+- Security advisories.
+- Branch protection rules.
 
-- API: Application Programming Interface.
-- REST API: An API that uses HTTP methods.
-- GET: Retrieve information.
-- POST: Create information.
-- PATCH: Update information.
-- DELETE: Remove information.
+### Security Best Practices
 
-For authenticated requests, use a securely stored token with the minimum permissions required. Never paste a real token into public code.
+1. Never upload passwords or API keys.
+2. Use environment variables for secrets.
+3. Enable two-factor authentication.
+4. Review repository permissions.
+5. Keep dependencies updated.
+6. Review security alerts regularly.
 
----
+## 7. Dependabot
 
-15. GitHub Webhooks
+Dependabot helps keep project dependencies updated and secure.
 
-Webhooks allow GitHub to send notifications to an external application when specific events happen.
+### Features
 
-Example Events
+- Detects outdated dependencies.
+- Identifies vulnerable dependencies.
+- Creates dependency update pull requests.
+- Helps maintain project security.
 
-- Push
-- Pull request
-- Issue creation
-- Release publication
+## 8. Secret Scanning
 
-Working Process
+Secret scanning helps identify exposed credentials in repositories.
 
-Event happens on GitHub
-        |
-        v
-GitHub sends HTTP request
-        |
-        v
-External application receives data
-        |
-        v
-Application performs an action
+Examples of sensitive information include:
 
-Uses
+- API keys.
+- Access tokens.
+- Passwords.
+- Private credentials.
 
-- Send notifications.
+Never intentionally publish sensitive information in a public repository.
+
+## 9. Code Scanning
+
+Code scanning helps identify potential security vulnerabilities and coding errors.
+
+It can integrate with GitHub Actions and supported analysis tools.
+
+## 10. Branch Protection Rules
+
+Branch protection rules help prevent accidental or unauthorized changes to important branches.
+
+### Common Rules
+
+- Require pull request reviews.
+- Require status checks.
+- Restrict direct pushes.
+- Require conversation resolution.
+- Require signed commits when configured.
+
+These rules help maintain code quality and project stability.
+
+## 11. GitHub Projects
+
+GitHub Projects helps teams plan and track their work.
+
+### Features
+
+- Project boards.
+- Tables.
+- Roadmaps.
+- Custom fields.
+- Filters.
+- Issue and pull request tracking.
+
+### Common Views
+
+| View | Purpose |
+|---|---|
+| Board | Visual task management |
+| Table | Organize project data |
+| Roadmap | Track work over time |
+
+## 12. GitHub Discussions
+
+GitHub Discussions provides a place for community conversations.
+
+### Uses
+
+- Ask questions.
+- Share ideas.
+- Discuss features.
+- Help other developers.
+- Share announcements.
+
+Discussions are useful for conversations that do not require a code change.
+
+## 13. GitHub Releases
+
+GitHub Releases allows developers to publish important versions of their software.
+
+### Features
+
+- Version information.
+- Release notes.
+- Downloadable assets.
+- Release history.
+
+### Create a Release
+
+1. Open the repository.
+2. Navigate to Releases.
+3. Select Draft a new release.
+4. Choose or create a tag.
+5. Add a release title.
+6. Write release notes.
+7. Publish the release.
+
+## 14. GitHub Packages
+
+GitHub Packages is a package hosting service integrated with GitHub.
+
+It supports package registries such as:
+
+- npm.
+- Maven.
+- NuGet.
+- RubyGems.
+- Docker-compatible container images.
+
+It helps developers publish and manage software packages.
+
+## 15. GitHub Webhooks
+
+Webhooks allow GitHub to send HTTP notifications to external services when specific repository events occur.
+
+### Common Events
+
+- Push.
+- Pull request.
+- Issue creation.
+- Release publication.
+- Repository updates.
+
+### Uses
+
 - Trigger external automation.
-- Connect GitHub with other applications.
-- Automate development workflows.
+- Notify applications.
+- Integrate development tools.
+- Connect external services.
 
-Webhook receivers should verify GitHub's signature and protect their endpoint.
+## 16. GitHub REST API
 
----
+GitHub REST API allows applications to interact with GitHub programmatically.
 
-16. Automation and Deployment
+### Common Uses
 
-GitHub can automate many software development activities.
+- Retrieve repository information.
+- List issues.
+- Create pull requests.
+- Manage releases.
+- Access user information.
 
-Examples
+Example public repository request:
 
-- Run tests after every push.
-- Check code during pull requests.
-- Publish releases.
-- Deploy websites.
-- Update dependencies.
-- Generate project documentation.
+```http
+GET https://api.github.com/repos/octocat/Hello-World
+```
 
-GitHub Pages Deployment
+API access and permissions depend on the requested resource and authentication method.
 
-GitHub Pages can host static websites.
+## 17. GitHub GraphQL API
 
-A deployment workflow can build a website and publish its output to GitHub Pages.
+GitHub GraphQL API allows developers to request specific data using GraphQL queries.
 
-Benefits:
+### Advantages
 
-- Free hosting for eligible use cases.
-- Easy GitHub integration.
-- Automatic deployment.
-- Custom domain support.
+- Request related data together.
+- Select only required fields.
+- Reduce unnecessary data transfer.
+- Work with complex GitHub data.
 
----
+## 18. GitHub Organizations
 
-17. Important GitHub Commands
+Organizations allow teams and companies to manage repositories under a shared account.
 
-Command| Purpose
-"git clone URL"| Clone a repository
-"git remote -v"| View remote repositories
-"git push origin main"| Push changes
-"git pull origin main"| Pull changes
-"git fetch origin"| Fetch remote updates
-"git branch -a"| View local and remote branches
-"git log --oneline"| View commit history
+### Features
 
----
+- Centralized repository management.
+- Team permissions.
+- Organization members.
+- Security policies.
+- Shared project management.
 
-18. Best Practices
+## 19. GitHub Teams
 
-1. Write clear commit messages.
-2. Keep README files updated.
-3. Use meaningful branch names.
-4. Create pull requests for collaboration.
-5. Review code before merging.
-6. Automate testing with GitHub Actions.
-7. Protect important branches.
-8. Keep dependencies updated.
-9. Never expose credentials.
-10. Use GitHub Issues and Projects to organize work.
-11. Apply least-privilege permissions to workflows.
-12. Review deployment settings before publishing.
+Teams help organizations manage members and repository access.
 
----
+### Benefits
 
-19. Practical Exercises
+- Group members by responsibility.
+- Assign repository permissions.
+- Simplify access management.
+- Improve collaboration.
 
-Exercise 1: GitHub Actions
+## 20. Repository Permissions
 
-Create a basic GitHub Actions workflow that runs whenever code is pushed to "main".
+GitHub provides different access levels.
 
-Exercise 2: GitHub Projects
+| Permission | Description |
+|---|---|
+| Read | View and clone repositories |
+| Triage | Manage issues and pull requests |
+| Write | Push changes |
+| Maintain | Manage repository without sensitive administrative actions |
+| Admin | Full repository control |
 
-Create a project board with Todo, In Progress, and Done columns.
+Actual permissions can vary depending on repository and organization settings.
 
-Exercise 3: Dependabot
+## 21. GitHub Forks
 
-Create a Dependabot configuration file for an npm project.
+A fork is a personal copy of another user's repository.
 
-Exercise 4: Branch Protection
+### Uses
 
-Explore branch protection rules and understand how pull request reviews protect the "main" branch.
+- Contribute to open-source projects.
+- Experiment with code.
+- Suggest improvements.
+- Create pull requests.
 
-Exercise 5: GitHub API
+### Basic Fork Workflow
 
-Use the public GitHub API to retrieve your repository information.
+1. Open the original repository.
+2. Select Fork.
+3. Create your fork.
+4. Clone your fork locally.
+5. Make changes.
+6. Push changes to your fork.
+7. Create a pull request.
 
-Exercise 6: GitHub Security
+## 22. GitHub Actions Secrets
 
-Explore the Security section of a repository and understand its available features.
+GitHub Actions Secrets securely stores sensitive values used in workflows.
 
----
+### Examples
 
-20. Interview Questions and Answers
+- API tokens.
+- Deployment credentials.
+- Service passwords.
 
-Q1. What is GitHub Actions?
+Secrets can be configured in repository or organization settings.
 
-GitHub Actions is an automation platform used to automate software development workflows.
+Access to secrets is controlled by GitHub permissions and workflow rules.
 
-Q2. What is CI/CD?
+## 23. GitHub Environments
 
-CI/CD is a development practice that automates code integration, testing, delivery, and deployment.
+Environments help manage deployments to different stages.
 
-Q3. What is a workflow?
+Examples:
 
-A workflow is an automated process defined using a YAML file.
+- Development.
+- Testing.
+- Staging.
+- Production.
 
-Q4. What is a runner?
+### Features
 
-A runner is a machine that executes GitHub Actions jobs.
+- Deployment protection rules.
+- Environment-specific secrets.
+- Required reviewers.
+- Deployment history.
 
-Q5. What is Dependabot?
+## 24. GitHub Marketplace
 
-Dependabot helps identify vulnerable dependencies and create update pull requests.
+GitHub Marketplace provides applications and actions that extend GitHub functionality.
 
-Q6. What are GitHub Secrets?
+### Categories
 
-GitHub Secrets securely store sensitive information used by workflows.
+- Code quality.
+- Project management.
+- Continuous integration.
+- Security.
+- Automation.
+- Development tools.
 
-Q7. What is branch protection?
+Always review permissions and trustworthiness before installing an application.
 
-Branch protection helps prevent unsafe changes to important branches.
+## 25. GitHub CLI
 
-Q8. What is GitHub Projects?
+GitHub CLI allows developers to interact with GitHub from the terminal.
 
-GitHub Projects is a tool for organizing and tracking development work.
+### Login
 
-Q9. What is GitHub Packages?
+```bash
+gh auth login
+```
 
-GitHub Packages is a service for hosting and managing software packages.
+### View Repository
 
-Q10. What are GitHub Webhooks?
+```bash
+gh repo view
+```
 
-Webhooks send event notifications from GitHub to external applications.
+### Clone Repository
 
-Q11. What is GitHub Codespaces?
+```bash
+gh repo clone owner/repository
+```
 
-Codespaces provides a cloud-based development environment.
+### Create Repository
 
-Q12. What is the GitHub REST API?
+```bash
+gh repo create
+```
 
-It allows applications to interact with GitHub through HTTP requests.
+### List Pull Requests
 
----
+```bash
+gh pr list
+```
 
-21. Conclusion
+### Create Pull Request
 
-GitHub provides powerful features beyond basic repository hosting.
+```bash
+gh pr create
+```
 
-By learning GitHub Actions, CI/CD, Projects, Packages, Security, Dependabot, APIs, and Webhooks, developers can improve collaboration, automate development tasks, and manage projects more efficiently.
+### List Issues
 
-Module 10 completed: Advanced GitHub.
+```bash
+gh issue list
+```
 
-Next Module: Git and GitHub Security.
+### Create Issue
+
+```bash
+gh issue create
+```
+
+## 26. GitHub Codespaces vs Local Development
+
+| GitHub Codespaces | Local Development |
+|---|---|
+| Cloud-based environment | Runs on personal computer |
+| Access through browser or supported editor | Uses locally installed tools |
+| Cloud resources | Local hardware resources |
+| Easy environment sharing | Requires local setup |
+
+## 27. Best Practices
+
+1. Write clear README files.
+2. Use meaningful commit messages.
+3. Protect important branches.
+4. Review pull requests before merging.
+5. Keep dependencies updated.
+6. Never expose credentials.
+7. Use GitHub Actions for automation.
+8. Organize projects using GitHub Projects.
+9. Add useful issue templates.
+10. Maintain proper repository documentation.
+
+## 28. Common Mistakes
+
+1. Uploading API keys or passwords.
+2. Giving unnecessary repository permissions.
+3. Merging pull requests without reviewing changes.
+4. Ignoring security alerts.
+5. Writing unclear issue descriptions.
+6. Using outdated dependencies.
+7. Creating unnecessary workflow permissions.
+8. Installing untrusted GitHub applications.
+
+## 29. Practice Exercises
+
+1. Create a GitHub repository.
+2. Enable GitHub Pages for a static website.
+3. Create a GitHub Actions workflow.
+4. Explore GitHub Projects.
+5. Create an issue in your repository.
+6. Create a pull request using a feature branch.
+7. Create a GitHub Release.
+8. Explore GitHub Codespaces.
+9. Install and explore GitHub CLI.
+10. Review repository security settings.
+
+## 30. GitHub Advanced Interview Questions
+
+**Q1. What is GitHub Actions?**
+
+GitHub Actions is a platform used to automate software development workflows.
+
+**Q2. What is GitHub Pages?**
+
+GitHub Pages is a service for hosting static websites.
+
+**Q3. What is GitHub Codespaces?**
+
+It is a cloud-based development environment.
+
+**Q4. What is GitHub Copilot?**
+
+It is an AI-powered coding assistant.
+
+**Q5. What is Dependabot?**
+
+Dependabot helps update project dependencies and identify vulnerabilities.
+
+**Q6. What is Secret Scanning?**
+
+It helps detect exposed credentials in repositories.
+
+**Q7. What are Branch Protection Rules?**
+
+They are rules that protect important branches from unwanted changes.
+
+**Q8. What are GitHub Projects?**
+
+GitHub Projects is a tool for organizing and tracking project work.
+
+**Q9. What is a GitHub Release?**
+
+A release is a published version of a software project.
+
+**Q10. What is GitHub Packages?**
+
+It is a service for hosting and managing software packages.
+
+**Q11. What are Webhooks?**
+
+Webhooks send notifications to external services when GitHub events occur.
+
+**Q12. What is GitHub CLI?**
+
+GitHub CLI is a command-line tool for interacting with GitHub.
+
+**Q13. What is a GitHub Organization?**
+
+An organization is a shared account for managing repositories and teams.
+
+**Q14. What is the GitHub REST API?**
+
+It allows applications to interact with GitHub using HTTP requests.
+
+**Q15. What is the GitHub GraphQL API?**
+
+It allows developers to request specific GitHub data using GraphQL queries.
+
+## 31. Conclusion
+
+GitHub Advanced features help developers manage professional projects, automate workflows, improve security, and collaborate with teams.
+
+Learning these features is useful for modern software development and open-source contributions.

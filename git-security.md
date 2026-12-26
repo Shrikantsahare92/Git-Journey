@@ -1,440 +1,355 @@
-Module 11: Git and GitHub Security
+# Git Security
 
-1. Introduction
+## 1. Introduction
 
-Git and GitHub security means protecting source code, repositories, accounts, and sensitive information from unauthorized access.
+Git Security means protecting Git repositories, source code, credentials, and project history from unauthorized access and accidental exposure.
 
-Security is important because developers often work with private code, passwords, API keys, and project information.
+Security is important for every developer and software project.
 
-Topics Covered
+## 2. Importance of Git Security
 
-- Git and GitHub security fundamentals
-- SSH authentication
-- Personal Access Tokens
-- Credential management
-- ".gitignore"
-- Secret protection
-- Secret scanning
-- Commit signing
-- Repository permissions
-- Secure GitHub Actions
+- Protects source code.
+- Prevents credential leaks.
+- Controls repository access.
+- Reduces security risks.
+- Protects project history.
+- Improves team collaboration.
 
----
+## 3. Common Git Security Risks
 
-2. Git and GitHub Security Fundamentals
+1. Uploading passwords to GitHub.
+2. Exposing API keys.
+3. Sharing private access tokens.
+4. Giving unnecessary repository permissions.
+5. Using outdated dependencies.
+6. Downloading untrusted code.
+7. Accidentally publishing private files.
 
-Important security principles:
+## 4. Protect Sensitive Information
 
-1. Keep your GitHub account secure.
-2. Never publish passwords or API keys.
-3. Use strong authentication.
-4. Give users only the permissions they need.
-5. Review code before merging.
-6. Keep dependencies updated.
-7. Protect important branches.
+Never store sensitive information directly in source code.
 
----
+Examples:
 
-3. SSH Keys and Authentication
+- Passwords.
+- API keys.
+- Database credentials.
+- Access tokens.
+- Private certificates.
 
-SSH stands for Secure Shell.
+Use environment variables or an appropriate secrets manager.
+
+Example:
+
+```javascript
+const apiKey = process.env.API_KEY;
+```
+
+Do not commit real secret values.
+
+## 5. Using .gitignore
+
+The `.gitignore` file tells Git which untracked files and directories to ignore.
+
+Example:
+
+```gitignore
+.env
+.env.local
+*.log
+node_modules/
+config/secrets.json
+```
+
+Important: `.gitignore` does not automatically remove files that are already tracked by Git.
+
+## 6. Remove a Sensitive File from Tracking
+
+To stop tracking a file while keeping it locally:
+
+```bash
+git rm --cached .env
+```
+
+Then commit the change:
+
+```bash
+git add .gitignore
+git commit -m "chore: stop tracking environment file"
+```
+
+If a secret was already pushed, removing the file from the latest commit is not enough. Treat the secret as exposed and rotate or revoke it.
+
+## 7. GitHub Authentication Security
+
+GitHub supports secure authentication methods.
+
+Common methods include:
+
+- Personal Access Tokens.
+- SSH keys.
+- GitHub CLI authentication.
+- Supported credential managers.
+
+Never share your authentication credentials.
+
+## 8. Personal Access Tokens
+
+Personal Access Tokens provide an alternative to password-based Git authentication.
+
+Best practices:
+
+1. Use the minimum required permissions.
+2. Set an expiration date.
+3. Store tokens securely.
+4. Never upload tokens to repositories.
+5. Revoke unused or exposed tokens.
+
+## 9. SSH Authentication
 
 SSH keys allow secure authentication between your computer and GitHub.
 
-SSH Key Types
+### Generate an SSH Key
 
-- Public key: Added to your GitHub account.
-- Private key: Kept securely on your computer.
+```bash
+ssh-keygen -t ed25519 -C "your_email@example.com"
+```
 
-Important: Never share your private key.
+### Start SSH Agent
 
-Generate an SSH Key
-
-ssh-keygen -t ed25519 -C "your-email@example.com"
-
-Start SSH Agent
-
+```bash
 eval "$(ssh-agent -s)"
+```
 
-Add SSH Key
+### Add the SSH Key
 
+```bash
 ssh-add ~/.ssh/id_ed25519
+```
 
-Test SSH Connection
+### Test Connection
 
+```bash
 ssh -T git@github.com
+```
 
-Note: These agent commands are for Git Bash or compatible Unix-like terminals. Windows PowerShell has its own SSH agent setup.
+Follow GitHub's official setup instructions for your operating system.
 
----
+## 10. Two-Factor Authentication
 
-4. Personal Access Tokens (PAT)
+Two-Factor Authentication (2FA) adds another verification step to an account login.
 
-A Personal Access Token is an alternative authentication method used to access GitHub resources.
+Benefits:
 
-Uses
+- Improves account security.
+- Reduces unauthorized access risks.
+- Adds protection if a password is compromised.
 
-- Authenticate Git operations over HTTPS.
-- Access GitHub APIs.
-- Automate authorized tasks.
+Enable 2FA in your GitHub account security settings.
 
-Token Types
+## 11. Repository Visibility
 
-- Fine-grained personal access tokens.
-- Personal access tokens (classic).
+GitHub repositories can have different visibility settings.
 
-Security Rules
+| Type | Description |
+|---|---|
+| Public | Accessible to everyone |
+| Private | Accessible only to authorized users |
+| Internal | Accessible within supported enterprise organizations |
 
-- Use minimum required permissions.
-- Set an expiration date.
-- Never publish tokens.
-- Never commit tokens to repositories.
-- Revoke exposed tokens immediately.
+Choose visibility carefully before uploading project files.
 
-A token should be treated like a password.
+## 12. Repository Permissions
 
----
+GitHub provides different repository permission levels.
 
-5. Credential Management
+| Permission | Description |
+|---|---|
+| Read | View and clone |
+| Triage | Manage issues and pull requests |
+| Write | Push changes |
+| Maintain | Manage repository |
+| Admin | Full repository control |
 
-Credential management means securely storing and using authentication information.
+Give collaborators only the permissions they need.
 
-Best Practices
+## 13. Signed Commits
 
-- Use Git Credential Manager.
-- Avoid storing passwords directly in scripts.
-- Do not share authentication details.
-- Remove credentials from devices you no longer use.
-- Use SSH or secure HTTPS authentication.
+Signed commits help verify the identity associated with a commit.
 
-Check Git Configuration
+Git supports commit signing using methods such as GPG and SSH.
 
-git config --list
+Example:
 
-Check Remote URL
-
-git remote -v
-
-Do not share terminal output publicly if it contains private information.
-
----
-
-6. .gitignore and Sensitive Files
-
-".gitignore" tells Git which untracked files and directories should be ignored.
-
-Example .gitignore
-
-# Environment files
-.env
-.env.local
-
-# Dependencies
-node_modules/
-
-# Python cache
-__pycache__/
-*.pyc
-
-# Build files
-dist/
-build/
-
-# IDE files
-.vscode/
-
-# Operating system files
-.DS_Store
-Thumbs.db
-
-Why Use .gitignore?
-
-- Prevents unnecessary files from being committed.
-- Helps protect local configuration files.
-- Keeps repositories organized.
-
-Important: ".gitignore" does not remove files that are already tracked by Git. If a sensitive file was committed, simply adding it to ".gitignore" is not enough.
-
----
-
-7. Preventing Secret Leaks
-
-Secrets include:
-
-- API keys
-- Passwords
-- Access tokens
-- Database credentials
-- Private keys
-
-How to Protect Secrets
-
-1. Never hardcode credentials in source code.
-2. Use environment variables.
-3. Use GitHub Secrets for workflows.
-4. Keep private configuration files out of repositories.
-5. Review changes before committing.
-
-Example
-
-Instead of writing:
-
-const apiKey = "YOUR_SECRET_KEY";
-
-Use:
-
-const apiKey = process.env.API_KEY;
-
-The actual secret should be configured securely in the environment.
-
-If a Secret Is Exposed
-
-- Revoke or rotate it immediately.
-- Check where it was used.
-- Review relevant account activity.
-- Remove it from the repository history when necessary.
-- Do not assume deleting the latest file removes every copy.
-
----
-
-8. Secret Scanning
-
-Secret scanning helps identify exposed credentials in repositories.
-
-Benefits
-
-- Detects possible leaked secrets.
-- Helps prevent unauthorized access.
-- Supports safer development.
-
-GitHub provides secret scanning features for eligible repositories and plans.
-
----
-
-9. Commit Signing
-
-Commit signing helps verify that a commit was created by someone who controls a particular signing key.
-
-Git supports signing commits using GPG and SSH keys.
-
-Sign a Commit Using GPG
-
-git config --global user.signingkey YOUR_GPG_KEY_ID
+```bash
 git config --global commit.gpgsign true
+```
 
-Create a Signed Commit
+This enables commit signing by default when the signing method is configured correctly.
 
-git commit -S -m "Add signed commit"
+## 14. GitHub Secret Scanning
 
-View Commit Information
+Secret Scanning helps identify exposed credentials in GitHub repositories.
 
-git log --show-signature
+It can detect supported secret patterns and alert repository owners.
 
-Signing helps verify authenticity, but it does not prove that the code itself is safe.
+Benefits:
 
----
+- Helps identify leaked credentials.
+- Supports security monitoring.
+- Reduces risks from exposed secrets.
 
-10. Repository Permissions
+## 15. Dependabot
 
-GitHub provides different access levels for repositories.
+Dependabot helps keep dependencies updated and identifies known vulnerabilities.
 
-Common Repository Roles
+Benefits:
 
-Role| Access
-Read| View and clone repository
-Triage| Manage issues and pull requests
-Write| Push changes
-Maintain| Manage repository without some sensitive administrative permissions
-Admin| Full repository administration
+- Dependency update alerts.
+- Security vulnerability alerts.
+- Automated update pull requests.
 
-Best Practices
+Review dependency updates before merging them.
 
-- Give access only to trusted users.
-- Use the minimum required role.
-- Review collaborators regularly.
-- Remove unnecessary access.
+## 16. Code Scanning
+
+Code Scanning helps identify potential security vulnerabilities and coding problems.
+
+It can be integrated into GitHub workflows using supported analysis tools.
+
+## 17. Branch Protection
+
+Branch protection rules help protect important branches such as `main`.
+
+Common settings:
+
+- Require pull request reviews.
+- Require status checks.
+- Restrict direct pushes.
+- Require conversation resolution.
+- Require signed commits when appropriate.
+
+## 18. Secure Git Workflow
+
+A secure development workflow includes:
+
+1. Authenticate securely.
+2. Clone the correct repository.
+3. Keep secrets outside source code.
+4. Review changes before committing.
+5. Use meaningful commits.
+6. Review pull requests.
+7. Run security checks.
+8. Update dependencies.
+9. Protect important branches.
+10. Monitor repository security alerts.
+
+## 19. What to Do if a Secret Is Exposed
+
+If a password, token, or API key is accidentally published:
+
+1. Revoke or rotate the exposed credential immediately.
+2. Check for unauthorized usage.
+3. Review repository access and activity.
+4. Remove the secret from current files.
+5. Follow the appropriate history-cleaning procedure if needed.
+6. Notify the responsible team or service owner.
+
+Deleting a secret from a commit does not guarantee that all copies have disappeared.
+
+## 20. Git Security Commands
+
+| Command | Purpose |
+|---|---|
+| `git status` | Check repository changes |
+| `git diff` | Review file changes |
+| `git log` | View commit history |
+| `git remote -v` | View remote URLs |
+| `git config --list` | View Git configuration |
+| `git check-ignore -v .env` | Check ignore rules |
+| `git ls-files` | List tracked files |
+
+## 21. Common Security Mistakes
+
+1. Committing `.env` files.
+2. Publishing API keys.
+3. Sharing personal access tokens.
+4. Using weak authentication.
+5. Giving excessive permissions.
+6. Ignoring security alerts.
+7. Using untrusted dependencies.
+8. Forgetting to rotate exposed credentials.
+
+## 22. Best Practices
+
+- Use strong authentication.
+- Enable two-factor authentication.
+- Keep sensitive information out of Git.
+- Use `.gitignore` correctly.
+- Review changes before pushing.
+- Use minimum required permissions.
+- Keep dependencies updated.
 - Protect important branches.
+- Monitor security alerts.
+- Rotate exposed credentials immediately.
 
----
+## 23. Practice Exercises
 
-11. Secure GitHub Actions
+1. Create a `.gitignore` file.
+2. Add `.env` to `.gitignore`.
+3. Check whether `.env` is ignored.
+4. Review repository visibility settings.
+5. Explore GitHub security settings.
+6. Enable two-factor authentication.
+7. Explore Dependabot alerts.
+8. Review repository permissions.
+9. Explore branch protection settings.
+10. Learn how to manage exposed credentials safely.
 
-GitHub Actions workflows should follow security best practices.
+## 24. Git Security Interview Questions
 
-Important Practices
+**Q1. What is Git Security?**
 
-1. Never hardcode passwords or tokens.
-2. Use GitHub Secrets for sensitive values.
-3. Apply minimum required workflow permissions.
-4. Review third-party actions.
-5. Prefer verified full commit SHA references for important third-party actions.
-6. Avoid exposing secrets to untrusted pull request code.
+Git Security protects repositories, source code, and credentials.
 
-Example
-
-name: Secure Workflow
-
-on:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Run a command
-        run: echo "Running a secure workflow"
-
-This is a basic example. Real workflows should be reviewed and configured according to their requirements.
-
----
-
-12. GitHub Security Policy
-
-A "SECURITY.md" file explains how users can report security vulnerabilities.
-
-Example
-
-# Security Policy
-
-## Reporting a Vulnerability
-
-If you discover a security vulnerability,
-please report it privately to the repository maintainer.
-
-Do not publish sensitive vulnerability details
-before the issue has been reviewed.
-
-This file helps contributors understand the responsible reporting process.
-
----
-
-13. Important Security Commands
-
-Command| Purpose
-"git status"| Check repository status
-"git diff"| Review changes
-"git diff --staged"| Review staged changes
-"git log"| View commit history
-"git remote -v"| Check remote URLs
-"git config --list"| View Git configuration
-"git check-ignore -v FILE"| Check why a file is ignored
-"git ls-files"| List tracked files
-
----
-
-14. Security Best Practices Checklist
-
-- [ ] Use strong account authentication.
-- [ ] Enable two-factor authentication.
-- [ ] Protect SSH private keys.
-- [ ] Never publish API keys.
-- [ ] Use ".gitignore".
-- [ ] Use GitHub Secrets.
-- [ ] Review repository permissions.
-- [ ] Protect the main branch.
-- [ ] Keep dependencies updated.
-- [ ] Review GitHub security alerts.
-- [ ] Sign commits when appropriate.
-- [ ] Review GitHub Actions permissions.
-
----
-
-15. Practical Exercises
-
-Exercise 1: Create a .gitignore File
-
-Create a ".gitignore" file and add common temporary and configuration files.
-
-Exercise 2: Check Git Configuration
-
-Run:
-
-git config --list
-
-Understand the configuration values.
-
-Exercise 3: Check Ignored Files
-
-Run:
-
-git check-ignore -v .env
-
-Exercise 4: Explore GitHub Security
-
-Open your repository's Security section and explore the available security features.
-
-Exercise 5: Understand Repository Permissions
-
-Explore repository access roles and understand their differences.
-
-Exercise 6: Review Commit History
-
-Run:
-
-git log --oneline
-
-Understand how Git stores project history.
-
----
-
-16. Interview Questions and Answers
-
-Q1. What is Git security?
-
-Git security means protecting source code, commits, and repository information.
-
-Q2. What is SSH?
-
-SSH is a secure protocol used for authentication and communication.
-
-Q3. What is a Personal Access Token?
-
-A PAT is a token used to authenticate with GitHub.
-
-Q4. What is .gitignore?
+**Q2. What is a .gitignore file?**
 
 It tells Git which untracked files should be ignored.
 
-Q5. What is secret scanning?
+**Q3. What is a Personal Access Token?**
+
+It is a token used to authenticate with supported GitHub services.
+
+**Q4. What is SSH authentication?**
+
+It uses SSH keys to authenticate securely with GitHub.
+
+**Q5. What is Two-Factor Authentication?**
+
+It adds another verification step during login.
+
+**Q6. What is Secret Scanning?**
 
 It helps detect exposed credentials in repositories.
 
-Q6. What is commit signing?
+**Q7. What is Dependabot?**
 
-Commit signing helps verify the authenticity of a commit.
+It helps update dependencies and identify vulnerabilities.
 
-Q7. What is GitHub Secrets?
+**Q8. What are signed commits?**
 
-It securely stores sensitive information used by GitHub Actions and other supported workflows.
+Signed commits help verify the identity associated with a commit.
 
-Q8. Why should API keys not be committed?
+**Q9. Why should API keys not be committed?**
 
-Because unauthorized people could access services or resources using those credentials.
+Because exposed API keys can be misused by unauthorized people.
 
-Q9. What is two-factor authentication?
+**Q10. What should you do if a token is exposed?**
 
-It adds another verification step when signing in.
+Revoke or rotate it immediately and investigate possible unauthorized usage.
 
-Q10. What is the principle of least privilege?
+## 25. Conclusion
 
-It means giving users and applications only the permissions they need.
+Git Security is an important part of software development.
 
----
-
-17. Conclusion
-
-Git and GitHub security are essential skills for every developer.
-
-By understanding authentication, SSH keys, Personal Access Tokens, ".gitignore", secret scanning, commit signing, and repository permissions, developers can protect their projects and work more safely.
-
-Module 11 completed: Git and GitHub Security.
-
-Next Module: Practical Git and GitHub Projects.
+Using secure authentication, proper permissions, secret management, and security checks helps protect repositories and maintain safe development workflows.
