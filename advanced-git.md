@@ -1,459 +1,532 @@
-Advanced Git
+# Advanced Git
 
-1. Introduction
+## 1. Introduction
 
-Advanced Git features help developers manage complex version histories, correct mistakes, organize commits, and work efficiently with branches.
+Advanced Git includes powerful commands and techniques that help developers manage repositories, fix mistakes, and work efficiently.
 
-These features are useful in professional software development and team collaboration.
+## 2. Git Stash
 
-Topics covered:
+Git Stash temporarily saves uncommitted changes without creating a commit.
 
-- Git Reset
-- Git Revert
-- Git Rebase
-- Git Cherry-pick
-- Git Stash
-- Git Reflog
-- Interactive Rebase
-- Amend Commit
-- Detached HEAD
-- Git Bisect
+### Save Changes
 
-2. Understanding Git Reset
+```bash
+git stash
+```
 
-"git reset" moves the current branch reference to another commit.
+### Save with a Message
 
-It has three commonly used modes.
+```bash
+git stash push -m "my work"
+```
 
-Soft Reset
+### View Stashes
 
-Moves the branch reference but keeps changes staged.
+```bash
+git stash list
+```
 
-git reset --soft HEAD~1
+### Apply Latest Stash
 
-Mixed Reset
+```bash
+git stash apply
+```
 
-Moves the branch reference and unstages changes while keeping the working files.
+### Apply and Remove Latest Stash
 
-git reset --mixed HEAD~1
+```bash
+git stash pop
+```
 
-This is the default reset mode.
+### Delete a Stash
 
-git reset HEAD~1
+```bash
+git stash drop
+```
 
-Hard Reset
+### Delete All Stashes
 
-Moves the branch reference and resets the staging area and working files to match the selected commit.
+```bash
+git stash clear
+```
 
-git reset --hard HEAD~1
+## 3. Git Rebase
 
-Warning: Hard reset can permanently discard uncommitted changes and should only be used when you understand its effects and have backups where needed.
+Git Rebase moves or reapplies commits on top of another branch.
 
-3. Difference Between Reset Modes
-
-Mode| Commit History| Staging Area| Working Files
-"--soft"| Moves backward| Changes remain staged| Changes remain
-"--mixed"| Moves backward| Changes become unstaged| Changes remain
-"--hard"| Moves backward| Reset| Reset
-
-4. Understanding Git Revert
-
-"git revert" creates a new commit that reverses the changes introduced by an earlier commit.
-
-Command:
-
-git revert <commit-id>
-
-Example:
-
-git revert a1b2c3d
-
-Benefits:
-
-- Preserves existing history.
-- Safely reverses changes.
-- Useful for shared branches.
-- Makes the reversal visible in the commit history.
-
-5. Reset vs Revert
-
-Git Reset| Git Revert
-Moves the branch reference.| Creates a new commit.
-Can rewrite local history.| Preserves existing history.
-Can remove changes depending on the mode.| Reverses changes through a new commit.
-Requires caution on shared branches.| Often safer for shared branches.
-
-6. Understanding Git Rebase
-
-"git rebase" moves or replays commits onto another base commit.
-
-It is commonly used to integrate changes and maintain a more linear history.
-
-Example:
-
+```bash
 git switch feature
 git rebase main
+```
 
-This replays commits from the feature branch on top of the current main branch.
+### Rebase vs Merge
 
-Benefits:
+| Rebase | Merge |
+|---|---|
+| Creates a linear history | Combines branch histories |
+| Reapplies commits | Creates a merge commit when needed |
+| Changes commit history | Preserves existing commit history |
 
-- Creates a cleaner linear history.
-- Helps organize branch history.
-- Can make project history easier to read.
+**Important:** Avoid rebasing shared commits because it changes commit history.
 
-Important: Avoid rebasing commits that other developers are already depending on unless the team has agreed to that workflow.
+## 4. Interactive Rebase
 
-7. Merge vs Rebase
+Interactive Rebase allows you to edit, reorder, combine, or remove commits.
 
-Merge| Rebase
-Combines branch histories.| Replays commits onto a new base.
-May create a merge commit.| Usually creates a linear history.
-Preserves original commit identities.| Replayed commits receive new identities.
-Useful for preserving integration history.| Useful for organizing local branch history.
-
-8. Understanding Rebase Conflicts
-
-A conflict may occur when Git cannot replay a commit automatically.
-
-Useful commands:
-
-git status
-
-After resolving a conflicting file:
-
-git add filename
-git rebase --continue
-
-To cancel the rebase:
-
-git rebase --abort
-
-To skip the current commit:
-
-git rebase --skip
-
-Use "--skip" only when you intentionally want to omit that commit's changes.
-
-9. Understanding Git Cherry-pick
-
-"git cherry-pick" applies the changes introduced by a specific commit to your current branch.
-
-Command:
-
-git cherry-pick <commit-id>
-
-Example:
-
-git cherry-pick a1b2c3d
-
-Common uses:
-
-- Applying a specific bug fix.
-- Moving a selected change to another branch.
-- Reusing a commit without merging the entire source branch.
-
-To cancel an in-progress cherry-pick:
-
-git cherry-pick --abort
-
-10. Understanding Git Stash
-
-"git stash" temporarily stores changes in the working directory so you can work on something else.
-
-Save changes:
-
-git stash
-
-Save with a description:
-
-git stash push -m "Work in progress"
-
-List saved stashes:
-
-git stash list
-
-Apply the latest stash:
-
-git stash apply
-
-Apply and remove the latest stash from the stash list:
-
-git stash pop
-
-Delete a particular stash:
-
-git stash drop stash@{0}
-
-Clear all saved stashes:
-
-git stash clear
-
-Warning: "git stash clear" removes all saved stash entries. Use it carefully.
-
-11. Understanding Git Reflog
-
-"git reflog" records updates to local references such as HEAD and branch tips.
-
-Command:
-
-git reflog
-
-It helps developers locate earlier commit positions and recover from certain accidental local changes.
-
-Example output:
-
-a1b2c3d HEAD@{0}: commit: Update README
-e4f5g6h HEAD@{1}: reset: moving to HEAD~1
-
-The reflog is local to your repository and is not a shared remote history.
-
-12. Recovering a Previous Commit
-
-If you accidentally move a branch reference, reflog may help you find the previous commit.
-
-First inspect the reflog:
-
-git reflog
-
-Identify the correct commit, then create a recovery branch:
-
-git branch recovery-branch <commit-id>
-
-This preserves a reference to that commit so you can inspect it safely.
-
-Do not immediately run destructive recovery commands. Confirm the correct commit first.
-
-13. Understanding Git Amend
-
-"git commit --amend" modifies the most recent commit.
-
-To update the last commit message:
-
-git commit --amend -m "Updated commit message"
-
-To include currently staged changes in the previous commit:
-
-git add filename
-git commit --amend
-
-Important: Amend creates a replacement commit. Avoid amending a commit already shared with other developers unless everyone agrees.
-
-14. Understanding Interactive Rebase
-
-Interactive rebase allows developers to edit, reorder, combine, or remove commits in a selected range.
-
-Command:
-
+```bash
 git rebase -i HEAD~3
+```
 
-Common actions:
+Common options:
 
-Action| Purpose
-"pick"| Keep the commit.
-"reword"| Change the commit message.
-"edit"| Stop to modify a commit.
-"squash"| Combine a commit with the previous one.
-"fixup"| Combine changes and discard the selected commit message.
-"drop"| Remove a commit from the rebased history.
+- `pick` – Keep the commit.
+- `reword` – Change the commit message.
+- `edit` – Modify a commit.
+- `squash` – Combine commits with the previous commit.
+- `drop` – Remove a commit.
 
 Use interactive rebase carefully, especially on shared branches.
 
-15. Understanding Detached HEAD
+## 5. Git Cherry-Pick
 
-Normally, HEAD points to the current branch.
+Cherry-pick applies a specific commit from another branch to the current branch.
 
-In detached HEAD state, HEAD points directly to a commit rather than a branch.
+```bash
+git cherry-pick <commit-hash>
+```
 
-For example:
+Find commit hashes:
 
-git switch --detach <commit-id>
+```bash
+git log --oneline
+```
 
-This is useful for:
+Continue after resolving conflicts:
 
-- Inspecting an older commit.
-- Testing an earlier version.
-- Comparing project states.
+```bash
+git cherry-pick --continue
+```
 
-To return to a branch:
+Cancel the operation:
 
-git switch main
+```bash
+git cherry-pick --abort
+```
 
-If you create commits in detached HEAD state and want to preserve them, create a branch before switching away:
+## 6. Git Reset
 
-git switch -c recovery-branch
+Git Reset moves the current branch pointer to another commit.
 
-16. Understanding Git Bisect
+### Soft Reset
 
-"git bisect" helps identify which commit introduced a bug by performing a binary search through commit history.
+```bash
+git reset --soft HEAD~1
+```
 
-Start bisect:
+Moves the branch pointer but keeps changes staged.
 
+### Mixed Reset
+
+```bash
+git reset --mixed HEAD~1
+```
+
+Moves the branch pointer and unstages changes while keeping file modifications.
+
+### Hard Reset
+
+```bash
+git reset --hard HEAD~1
+```
+
+Removes commits and discards associated working-tree changes.
+
+**Warning:** Hard reset can permanently discard local work. Use it only when you understand the consequences.
+
+## 7. Git Revert
+
+Git Revert creates a new commit that reverses the changes introduced by an earlier commit.
+
+```bash
+git revert <commit-hash>
+```
+
+It is generally safer than reset for changes that have already been shared.
+
+## 8. Git Reflog
+
+Reflog records recent movements of HEAD and branch references.
+
+View reflog:
+
+```bash
+git reflog
+```
+
+Inspect a previous state:
+
+```bash
+git show HEAD@{1}
+```
+
+Reflog can help locate commits that are no longer visible in normal Git history.
+
+## 9. Git Tags
+
+Tags mark important points in repository history, such as software releases.
+
+### Create a Lightweight Tag
+
+```bash
+git tag v1.0
+```
+
+### Create an Annotated Tag
+
+```bash
+git tag -a v1.0 -m "Version 1.0"
+```
+
+### List Tags
+
+```bash
+git tag
+```
+
+### Show Tag Details
+
+```bash
+git show v1.0
+```
+
+### Push a Tag
+
+```bash
+git push origin v1.0
+```
+
+### Push All Tags
+
+```bash
+git push origin --tags
+```
+
+### Delete a Local Tag
+
+```bash
+git tag -d v1.0
+```
+
+### Delete a Remote Tag
+
+```bash
+git push origin --delete v1.0
+```
+
+## 10. Git Bisect
+
+Git Bisect helps identify the commit that introduced a bug by using binary search.
+
+Start:
+
+```bash
 git bisect start
+```
 
-Mark the current version as bad:
+Mark the current commit as bad:
 
+```bash
 git bisect bad
+```
 
-Mark a known working version as good:
+Mark a known working commit as good:
 
-git bisect good <commit-id>
+```bash
+git bisect good <commit-hash>
+```
 
-Git checks a selected commit. Test the project and mark it:
+Git checks commits between the two points. Test the project and mark each checked commit:
 
+```bash
 git bisect good
+```
 
-Or:
+or
 
+```bash
 git bisect bad
-
-Repeat until Git identifies the commit that introduced the problem.
+```
 
 Finish:
 
+```bash
 git bisect reset
+```
 
-17. Understanding Git Worktree
+## 11. Git Blame
 
-Git worktree allows multiple working directories to be connected to the same repository.
+Git Blame shows who last modified each line of a file and which commit introduced that change.
 
-Example:
+```bash
+git blame README.md
+```
 
+It is useful for understanding the history of a particular file.
+
+## 12. Git Grep
+
+Git Grep searches for text inside tracked files.
+
+```bash
+git grep "Git"
+```
+
+Search with line numbers:
+
+```bash
+git grep -n "Git"
+```
+
+## 13. Git Worktree
+
+Git Worktree allows you to work with multiple branches using separate working directories connected to the same repository.
+
+Create a worktree:
+
+```bash
 git worktree add ../feature-work feature
+```
 
 List worktrees:
 
+```bash
 git worktree list
+```
 
 Remove a worktree:
 
+```bash
 git worktree remove ../feature-work
+```
 
-It is useful when developers need to work on different branches in separate folders without repeatedly switching branches.
+## 14. Git Submodules
 
-18. Understanding Git Clean
+Submodules allow one Git repository to include another repository as a subdirectory.
 
-"git clean" removes untracked files from the working directory.
+Add a submodule:
 
-Preview which files would be removed:
+```bash
+git submodule add <repository-url>
+```
 
+Clone a repository with its submodules:
+
+```bash
+git clone --recurse-submodules <repository-url>
+```
+
+Initialize and update submodules:
+
+```bash
+git submodule update --init --recursive
+```
+
+## 15. Git Hooks
+
+Git Hooks are scripts that run automatically when specific Git events happen.
+
+Examples:
+
+- `pre-commit` – Runs before a commit is created.
+- `commit-msg` – Checks the commit message.
+- `pre-push` – Runs before pushing changes.
+
+Hooks are stored in:
+
+```text
+.git/hooks/
+```
+
+Git provides sample hook files in this directory.
+
+## 16. Git Clean
+
+Git Clean removes untracked files from the working directory.
+
+Preview what would be removed:
+
+```bash
 git clean -n
-
-Preview untracked files and directories:
-
-git clean -nd
+```
 
 Remove untracked files:
 
+```bash
 git clean -f
+```
 
-Remove untracked files and directories:
+Remove untracked directories:
 
+```bash
 git clean -fd
+```
 
-Warning: These commands can permanently delete untracked files. Always preview the results first and back up important work.
+**Warning:** These commands can permanently delete untracked files. Always preview first.
 
-19. Useful Advanced Git Commands
+## 17. Git Archive
 
-Command| Purpose
-"git reset --soft HEAD~1"| Move branch reference and keep changes staged.
-"git reset --mixed HEAD~1"| Move branch reference and unstage changes.
-"git reset --hard HEAD~1"| Reset branch, staging area, and working files.
-"git revert COMMIT"| Reverse a commit with a new commit.
-"git rebase main"| Replay current branch commits onto main.
-"git cherry-pick COMMIT"| Apply a selected commit.
-"git stash"| Temporarily save working changes.
-"git reflog"| View local reference history.
-"git commit --amend"| Modify the latest commit.
-"git rebase -i HEAD~3"| Interactively edit recent commits.
-"git bisect start"| Start binary-search debugging.
-"git worktree list"| List linked working directories.
-"git clean -n"| Preview untracked files for cleanup.
+Git Archive creates an archive of repository files.
 
-20. Advanced Git Best Practices
+```bash
+git archive --format=zip --output=project.zip HEAD
+```
 
-1. Understand a command before using it.
-2. Check "git status" regularly.
-3. Create backups before risky history changes.
-4. Prefer revert for reversing changes on shared branches.
-5. Avoid rewriting published history without team agreement.
-6. Use meaningful commit messages.
-7. Review commits before pushing.
-8. Use reflog to inspect local reference history.
-9. Preview cleanup operations before deleting files.
-10. Test your project after applying advanced Git operations.
+It is useful for creating a ZIP of a particular commit without including the `.git` directory.
 
-21. Practical Exercises
+## 18. Git Maintenance
 
-Practice these commands in a separate test repository rather than experimenting with destructive commands in an important project.
+Git Maintenance helps keep a repository efficient by performing maintenance tasks.
 
-1. Create a test repository.
-2. Create multiple commits.
-3. Explore "git log".
-4. Practice a soft reset.
-5. Compare reset and revert.
-6. Create a feature branch and practice rebase.
-7. Apply a commit using cherry-pick.
-8. Save and restore changes using stash.
-9. Inspect the reflog.
-10. Amend a test commit.
-11. Explore detached HEAD.
-12. Identify a test bug using bisect.
-13. Create and inspect a Git worktree.
-14. Preview untracked files using "git clean -n".
+Run maintenance:
 
-22. Advanced Git Interview Questions
+```bash
+git maintenance run
+```
 
-Q1. What is git reset?
+Check repository information:
 
-It moves the current branch reference to another commit and can change the staging area and working files depending on the mode.
+```bash
+git count-objects -v
+```
 
-Q2. What is the difference between soft, mixed, and hard reset?
+## 19. Git Large File Storage (LFS)
 
-They differ in how they affect the staging area and working directory.
+Git LFS is an extension that helps manage large files by storing file contents separately from the normal Git repository history.
 
-Q3. What is git revert?
+Install Git LFS from its official website.
 
-It creates a new commit that reverses an earlier commit's changes.
+Initialize Git LFS:
 
-Q4. What is git rebase?
+```bash
+git lfs install
+```
 
-It replays commits onto another base commit.
+Track a file type:
 
-Q5. What is cherry-pick?
+```bash
+git lfs track "*.psd"
+```
 
-It applies the changes from a selected commit to the current branch.
+Check tracked patterns:
 
-Q6. What is git stash?
+```bash
+git lfs track
+```
 
-It temporarily stores working changes.
+After tracking, add and commit the generated `.gitattributes` file along with your project changes.
 
-Q7. What is git reflog?
+## 20. Useful Advanced Git Commands
 
-It records local updates to Git references and can help locate earlier commit positions.
+| Command | Purpose |
+|---|---|
+| `git stash` | Temporarily saves changes |
+| `git rebase` | Reapplies commits |
+| `git cherry-pick` | Applies a specific commit |
+| `git reflog` | Shows reference history |
+| `git bisect` | Finds a bug-introducing commit |
+| `git blame` | Shows line-level history |
+| `git worktree` | Creates another working directory |
+| `git clean` | Removes untracked files |
+| `git tag` | Marks important commits |
+| `git archive` | Creates a project archive |
 
-Q8. What is detached HEAD?
+## 21. Common Mistakes
 
-It is a state where HEAD points directly to a commit rather than a branch.
+1. Rebasing shared commits without coordinating with the team.
+2. Using `git reset --hard` without checking local changes.
+3. Running `git clean -f` without previewing the files.
+4. Deleting important tags accidentally.
+5. Forgetting to push tags to the remote repository.
+6. Using Cherry-Pick without checking commit history.
+7. Forgetting to initialize submodules after cloning.
 
-Q9. What is git bisect?
+## 22. Best Practices
 
-It uses binary search to identify a commit that introduced a bug.
+- Understand commands before using them.
+- Create backups before risky history operations.
+- Use Revert for safely reversing shared changes.
+- Avoid rewriting shared commit history.
+- Preview files before using Git Clean.
+- Use meaningful commit messages.
+- Create tags for important releases.
+- Review changes before committing.
+- Keep your repository organized.
 
-Q10. What is interactive rebase?
+## 23. Practice Exercises
 
-It allows developers to edit, reorder, combine, or remove commits in a selected history range.
+1. Save changes using Git Stash.
+2. Apply and remove a saved stash.
+3. Create a new branch and perform a rebase.
+4. Create an annotated tag.
+5. View commit history using Reflog.
+6. Find a specific commit using Bisect.
+7. Check file history using Blame.
+8. Search for a word using Git Grep.
+9. Create a separate working directory using Worktree.
+10. Preview untracked files using Git Clean.
 
-Q11. What is git worktree?
+## 24. Git Interview Questions
 
-It allows multiple working directories to share one Git repository.
+**Q1. What is Git Stash?**
 
-Q12. Why should hard reset be used carefully?
+Git Stash temporarily saves uncommitted changes.
 
-Because it can discard staged and uncommitted working changes.
+**Q2. What is Git Rebase?**
 
-23. Conclusion
+Git Rebase reapplies commits on top of another branch.
 
-Advanced Git commands help developers manage complex histories, recover from mistakes, organize commits, and debug issues efficiently.
+**Q3. What is Cherry-Pick?**
 
-Understanding these features improves Git knowledge and prepares developers for professional software development workflows.
+Cherry-Pick applies a specific commit to the current branch.
+
+**Q4. What is Git Reflog?**
+
+Git Reflog records recent changes to HEAD and branch references.
+
+**Q5. What is Git Bisect?**
+
+Git Bisect uses binary search to find a commit that introduced a bug.
+
+**Q6. What is Git Tag?**
+
+A Git Tag marks an important commit, usually for a release.
+
+**Q7. What is Git Blame?**
+
+Git Blame shows who last modified each line of a file.
+
+**Q8. What is Git Worktree?**
+
+Git Worktree allows multiple working directories connected to one repository.
+
+**Q9. What is Git Hook?**
+
+A Git Hook is a script that runs automatically during a Git event.
+
+**Q10. What is Git LFS?**
+
+Git LFS manages large files in Git projects.
+
+**Q11. What is the difference between Reset and Revert?**
+
+Reset moves a branch pointer, while Revert creates a new commit that reverses earlier changes.
+
+**Q12. What is Interactive Rebase?**
+
+Interactive Rebase allows developers to edit, reorder, combine, or remove commits.
+
+## 25. Conclusion
+
+Advanced Git commands help developers manage complex projects, maintain clean history, troubleshoot problems, and collaborate efficiently.
+
+Learning these commands improves Git knowledge and makes development workflows more effective.
