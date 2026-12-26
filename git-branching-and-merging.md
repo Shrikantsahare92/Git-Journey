@@ -1,467 +1,471 @@
-Git Branching and Merging – Complete Guide
+# Git Branching and Merging – Complete Guide
 
-1. Introduction
+## 1. Introduction
 
-Branching is one of the most powerful features of Git. It allows developers to work on different features, bug fixes, and experiments without directly changing the main project code.
+Branching and merging are important features of Git.
 
-Merging is the process of combining changes from different branches.
+Branching allows developers to work on different features independently without directly modifying the main branch.
 
-2. What Is a Branch?
+Merging combines changes from different branches.
 
-Definition: A branch is an independent line of development in a Git repository.
+## 2. What Is a Git Branch?
 
-Important points:
+A branch is a movable reference to a commit.
 
-- Branches allow parallel development.
-- They keep feature development separate.
-- They help developers work safely.
-- They make collaboration easier.
-- They help organize project development.
+The default branch is commonly named `main`.
 
-Example:
+Developers create branches to:
+- Develop new features.
+- Fix bugs.
+- Test changes.
+- Experiment with ideas.
+- Work independently.
 
-git branch
+## 3. Why Is Branching Important?
 
-This command displays the local branches.
+- Supports parallel development.
+- Keeps the main branch organized.
+- Makes collaboration easier.
+- Helps isolate new features.
+- Allows developers to experiment safely.
 
-3. Why Is Branching Important?
-
-Branching is useful because:
-
-1. Developers can work on different features.
-2. The main code remains stable during development.
-3. Multiple developers can work independently.
-4. Bugs can be fixed separately.
-5. New ideas can be tested safely.
-6. Completed features can be merged into the main project.
-
-4. Understanding Common Branches
-
-Main Branch
-
-The "main" branch generally represents the primary project development line.
-
-Development Branch
-
-The "development" branch is commonly used to integrate ongoing development work before release.
-
-Feature Branch
-
-A feature branch is created to develop a particular feature.
-
-Example:
-
-feature/login
-feature/payment
-feature/profile
-
-Hotfix Branch
-
-A hotfix branch is used to prepare an urgent fix for a released version.
-
-5. List Branches
+## 4. List Branches
 
 Display local branches:
 
+```bash
 git branch
+```
+
+Display all branches:
+
+```bash
+git branch -a
+```
 
 Display remote branches:
 
+```bash
 git branch -r
+```
 
-Display all local and remote branches:
+## 5. Create a Branch
 
-git branch -a
+Use `git branch` to create a new branch.
 
-The asterisk "*" identifies the currently checked-out branch.
+```bash
+git branch feature-login
+```
 
-6. Create a New Branch
+This creates the branch but does not switch to it.
 
-git branch
+## 6. Switch Between Branches
 
-Definition: Creates a new branch without switching to it.
+Use `git switch` to change the current branch.
 
-Syntax:
+```bash
+git switch feature-login
+```
 
-git branch branch-name
+Older alternative:
 
-Example:
+```bash
+git checkout feature-login
+```
 
-git branch development
+## 7. Create and Switch to a Branch
 
-7. Switch Between Branches
+Use:
 
-git switch
-
-Definition: Changes the currently checked-out branch.
-
-Syntax:
-
-git switch branch-name
-
-Example:
-
-git switch development
-
-The older command is:
-
-git checkout development
-
-For switching branches, "git switch" is generally clearer.
-
-8. Create and Switch to a Branch
-
-Use "-c" to create a new branch and switch to it.
-
+```bash
 git switch -c feature-login
+```
 
-This performs two operations:
+This creates a new branch and switches to it.
 
-1. Creates the branch.
-2. Switches to the new branch.
+Older alternative:
 
-9. Rename a Branch
+```bash
+git checkout -b feature-login
+```
+
+## 8. Rename a Branch
 
 Rename the current branch:
 
-git branch -m new-name
+```bash
+git branch -m new-branch-name
+```
 
-Rename a different local branch:
+Rename another local branch:
 
+```bash
 git branch -m old-name new-name
+```
 
-Example:
+## 9. Delete a Branch
 
-git branch -m feature-login feature-authentication
+Delete a merged local branch:
 
-10. Delete a Branch
-
-Delete a branch that has been merged:
-
-git branch -d branch-name
+```bash
+git branch -d feature-login
+```
 
 Force-delete a local branch:
 
-git branch -D branch-name
+```bash
+git branch -D feature-login
+```
 
-Important: Force deletion can discard branch-only work. Check the branch before deleting it.
+**Warning:** Force deletion can discard branch commits that have not been merged. Check the branch before using `-D`.
 
-11. Understanding Git Merge
-
-Definition: Git merge combines the changes of another branch into the currently checked-out branch.
-
-Example:
-
-git switch main
-git merge development
-
-Explanation:
-
-1. Switch to the target branch.
-2. Merge the source branch into it.
-3. Git combines the changes when possible.
-
-12. Types of Merge
-
-A. Fast-Forward Merge
-
-A fast-forward merge happens when the target branch has not moved forward since the feature branch was created.
-
-Git moves the target branch pointer forward.
+## 10. Understanding Branch Workflow
 
 Example:
 
+```text
+             main
+              |
+           Commit A
+              |
+           Commit B
+              |
+        Create Branch
+              |
+        feature-login
+              |
+           Commit C
+              |
+           Commit D
+```
+
+The feature branch can receive commits independently of `main`.
+
+## 11. What Is Git Merge?
+
+Merging combines changes from one branch into another.
+
+The branch currently checked out receives the changes.
+
+Example:
+
+```bash
 git switch main
 git merge feature-login
+```
 
-Diagram:
+This merges `feature-login` into `main`.
 
-Before:
+## 12. Types of Merge
 
-A---B  main
-     \
-      C---D  feature-login
+### Fast-Forward Merge
 
-After:
+A fast-forward merge happens when the target branch can simply move forward because it has no separate new commits.
 
-A---B---C---D  main
+```bash
+git switch main
+git merge feature-login
+```
 
-B. Three-Way Merge
+### Three-Way Merge
 
-A three-way merge happens when both branches have new commits after they diverged.
+A three-way merge combines branch histories using a common ancestor and the latest commits from both branches.
 
-Git uses:
+It may create a merge commit.
 
-- The common ancestor.
-- The latest target branch commit.
-- The latest source branch commit.
+```bash
+git switch main
+git merge feature-login
+```
 
-Diagram:
+### No-Fast-Forward Merge
 
-          C---D  feature-login
-         /
-A---B---E---F    main
+This option creates a merge commit even when a fast-forward merge is possible.
 
-Git combines the changes and may create a merge commit.
-
-13. Understanding Merge Conflicts
-
-Definition: A merge conflict occurs when Git cannot automatically combine changes from different branches.
-
-Common causes:
-
-- Two branches modify the same lines.
-- One branch deletes a file while another modifies it.
-- Different changes overlap in the same section.
-
-Steps to Resolve a Merge Conflict
-
-1. Run the merge command.
-2. Check the conflicting files.
-3. Open the files in VS Code.
-4. Review the conflicting sections.
-5. Choose or combine the correct changes.
-6. Save the resolved files.
-7. Stage the resolved files.
-8. Complete the merge commit if Git requires it.
-
-Useful commands:
-
-git status
-git diff
-git add filename
-git commit
-
-14. Understanding Conflict Markers
-
-Git may show conflict markers inside a file:
-
-<<<<<<< HEAD
-Current branch changes
-=======
-Incoming branch changes
->>>>>>> feature-login
-
-Meaning:
-
-- "<<<<<<< HEAD": Starts the current branch section.
-- "=======": Separates the two versions.
-- ">>>>>>> feature-login": Ends the incoming branch section.
-
-Remove the markers after deciding which content should remain.
-
-15. Abort a Merge
-
-If a merge conflict occurs and you want to cancel the merge:
-
-git merge --abort
-
-This attempts to return the repository to its state before the merge started.
-
-Check the repository status before proceeding.
-
-16. Merge Options
-
-Create a merge commit even when a fast-forward merge is possible:
-
+```bash
 git merge --no-ff feature-login
+```
 
-Use fast-forward only:
+## 13. Merge Conflict
 
-git merge --ff-only feature-login
+A merge conflict occurs when Git cannot automatically combine changes.
 
-These options help control how merge history is recorded.
+Common reasons:
+- Two branches modify the same lines.
+- One branch deletes a file that another branch modifies.
+- Different changes affect overlapping sections.
 
-17. Push a New Branch to GitHub
+## 14. How to Resolve Merge Conflicts
 
-Create and switch to a branch:
+1. Run `git status`.
+2. Identify conflicting files.
+3. Open the files in an editor.
+4. Review both versions.
+5. Decide which content should remain.
+6. Remove conflict markers.
+7. Save the corrected files.
+8. Stage resolved files.
+9. Complete the merge if required.
 
-git switch -c feature-login
+Example conflict markers:
 
-Push it to GitHub:
+```text
+<<<<<<< HEAD
+Content from the current branch
+=======
+Content from the incoming branch
+>>>>>>> feature-login
+```
 
+After resolving:
+
+```bash
+git add filename.txt
+git status
+git commit
+```
+
+If Git requires a merge commit, the final command completes it.
+
+## 15. Abort a Merge
+
+If a merge is in progress and you want to return to the state before the merge:
+
+```bash
+git merge --abort
+```
+
+Use this before completing the merge.
+
+## 16. View Branch History
+
+Display a compact graph:
+
+```bash
+git log --oneline --graph --all
+```
+
+Display branch information:
+
+```bash
+git branch -vv
+```
+
+Compare two branches:
+
+```bash
+git diff main feature-login
+```
+
+## 17. Push a New Branch to GitHub
+
+Upload a local branch:
+
+```bash
 git push -u origin feature-login
+```
 
-The "-u" option sets the upstream tracking relationship.
+The `-u` option sets the upstream branch for future push and pull commands.
 
-After this, you can usually use:
+Later, you can use:
 
+```bash
 git push
+```
 
-18. Delete a Remote Branch
+## 18. Delete a Remote Branch
 
-To delete a remote branch:
+Delete a remote branch:
 
+```bash
 git push origin --delete feature-login
+```
 
-This deletes the branch from the remote repository. It does not automatically delete a local branch with the same name.
+**Warning:** This removes the branch from the remote repository. Confirm that the branch is no longer needed before deleting it.
 
-19. Practical Branching Workflow
+## 19. Git Branching Best Practices
 
-A common feature development workflow:
+- Keep the main branch stable.
+- Use meaningful branch names.
+- Create separate branches for features and bug fixes.
+- Commit changes regularly.
+- Review changes before merging.
+- Resolve conflicts carefully.
+- Delete unnecessary branches after confirming they are no longer needed.
+- Avoid force-deleting branches without checking their commits.
 
+### Example Branch Names
+
+```text
+feature-login
+feature-dashboard
+bugfix-navbar
+docs-update
+hotfix-payment
+```
+
+## 20. Practical Example
+
+Create a practice repository:
+
+```bash
+mkdir branching-practice
+cd branching-practice
+git init
+```
+
+Create a file named `README.md`, add some content, then run:
+
+```bash
+git add README.md
+git commit -m "Add initial README"
+```
+
+Create a feature branch:
+
+```bash
+git switch -c feature-about
+```
+
+Modify the README file and save it.
+
+Commit the changes:
+
+```bash
+git add README.md
+git commit -m "Add about section"
+```
+
+Return to main:
+
+```bash
 git switch main
-git pull origin main
-git switch -c feature-login
+```
 
-# Create or modify project files
+Merge the feature branch:
 
-git status
-git add .
-git commit -m "Add login feature"
-git push -u origin feature-login
+```bash
+git merge feature-about
+```
 
-After review and approval, the feature can be merged into the main branch through a Pull Request or a local merge.
+View the history:
 
-20. Branching Workflow Diagram
+```bash
+git log --oneline --graph --all
+```
 
-             Main Branch
-                  |
-                  |
-          Create Feature Branch
-                  |
-                  v
-             Feature Branch
-                  |
-            Write New Code
-                  |
-             Test Changes
-                  |
-              Commit
-                  |
-           Push to GitHub
-                  |
-            Code Review
-                  |
-             Pull Request
-                  |
-                Merge
-                  |
-                  v
-             Main Branch
+## 21. Common Branching Mistakes
 
-21. Common Branching Mistakes
+### Mistake 1: Creating a branch but forgetting to switch
 
-Mistake 1: Working on the wrong branch
+Check the current branch:
 
-Solution:
-
+```bash
 git branch
-git switch main
+```
 
-Mistake 2: Creating a branch with an existing name
+Switch to the required branch:
 
-Solution: Check existing branches first.
+```bash
+git switch feature-login
+```
 
-git branch -a
+### Mistake 2: Merging into the wrong branch
 
-Mistake 3: Merging without checking changes
+Check the current branch before merging:
 
-Solution:
+```bash
+git branch --show-current
+```
 
-git status
-git diff
+### Mistake 3: Deleting an unmerged branch
 
-Mistake 4: Deleting an unmerged branch
+Review its commits before deletion:
 
-Solution: Review its commits before deleting it.
-
+```bash
 git log main..feature-login
+```
 
-Mistake 5: Forgetting to push a new branch
+### Mistake 4: Merge conflict
 
-Solution:
+Check the conflicting files:
 
-git push -u origin feature-login
+```bash
+git status
+```
 
-22. Best Practices
+Resolve them before completing the merge.
 
-1. Keep the main branch stable.
-2. Use meaningful branch names.
-3. Create separate branches for features.
-4. Commit changes regularly.
-5. Test code before merging.
-6. Review changes before merging.
-7. Resolve conflicts carefully.
-8. Delete unnecessary merged branches.
-9. Keep branches updated with the target branch.
-10. Write clear commit messages.
+## 22. Interview Questions
 
-23. Practical Exercises
+**Q1. What is a branch in Git?**
 
-Complete these exercises in a separate practice repository:
+A branch is a movable reference to a commit.
 
-1. Create a new Git repository.
-2. Create a branch named "development".
-3. Switch to the development branch.
-4. Create a file and commit it.
-5. Return to the main branch.
-6. Merge the development branch.
-7. Create a feature branch.
-8. Make a change and commit it.
-9. Push the feature branch to GitHub.
-10. Open a Pull Request.
-11. Practice resolving a merge conflict using sample files.
-12. Delete a merged local branch.
+**Q2. What is the default Git branch commonly called?**
 
-24. Interview Questions
+`main`.
 
-Q1. What is branching in Git?
+**Q3. Which command creates a branch?**
 
-Branching creates separate lines of development in a repository.
+`git branch branch-name`.
 
-Q2. Why is branching important?
+**Q4. Which command switches branches?**
 
-It allows developers to work on features independently without directly changing the main code.
+`git switch branch-name`.
 
-Q3. What is the main branch?
+**Q5. How do you create and switch to a branch?**
 
-It is the primary branch of a project.
+`git switch -c branch-name`.
 
-Q4. What is a feature branch?
+**Q6. What is merging?**
 
-It is a separate branch used to develop a particular feature.
+Merging combines changes from different branches.
 
-Q5. What is Git merge?
+**Q7. What is a fast-forward merge?**
 
-It combines changes from one branch into another.
+It moves the target branch forward when its history allows it without creating a merge commit.
 
-Q6. What is a fast-forward merge?
+**Q8. What is a merge conflict?**
 
-It moves the target branch pointer forward when no separate target-branch commits need to be combined.
+A situation where Git cannot automatically combine changes.
 
-Q7. What is a three-way merge?
+**Q9. How do you abort a merge?**
 
-It combines changes using a common ancestor and the latest commits from both branches.
+`git merge --abort`.
 
-Q8. What is a merge conflict?
+**Q10. How do you delete a local branch?**
 
-It occurs when Git cannot automatically combine changes.
+`git branch -d branch-name`.
 
-Q9. How do you resolve a merge conflict?
+**Q11. How do you delete a remote branch?**
 
-Review conflicting files, choose the correct content, remove conflict markers, stage the resolved files, and complete the merge.
+`git push origin --delete branch-name`.
 
-Q10. How do you delete a local branch?
+**Q12. What is a three-way merge?**
 
-Use "git branch -d branch-name" for a merged branch.
+A merge that uses a common ancestor and the two branch tips to combine changes.
 
-Q11. What is the difference between git switch and git branch?
+**Q13. What does `git branch -a` display?**
 
-"git switch" changes the current branch, while "git branch" is used to list, create, rename, or delete branches.
+Local branches and remote-tracking branches.
 
-Q12. How do you push a new branch to GitHub?
+**Q14. How do you push a new branch to GitHub?**
 
-Use "git push -u origin branch-name".
+`git push -u origin branch-name`.
 
-25. Summary
+**Q15. Why is branching useful?**
 
-In this module, we learned Git branching, branch management, switching, merging, merge types, conflict resolution, remote branches, and branching best practices.
+It allows independent development without directly changing the main branch.
 
-Branching and merging are essential for collaborative software development.
+## 23. Conclusion
 
-Next Module: Remote Repositories and GitHub Connection.
+Git branching and merging help developers manage parallel development and combine work efficiently.
+
+Understanding branch creation, switching, merging, conflict resolution, and branch deletion is essential for collaborative software development.
+
+**Next Module:** Git Remote Repositories.
 
 ---
 
-Learn. Practice. Build. Contribute.
+**Learn. Practice. Build. Contribute.**
